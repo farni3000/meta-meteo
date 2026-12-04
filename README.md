@@ -143,6 +143,9 @@ averaged as a vector mean (vector sum) instead of an arithmetic mean.
   the first day's daily highlight.
 - Zoom sync: the "Apply zoom to all" button in each chart transfers the visible
   time range to all other charts; "Reset zoom" restores the default view.
+- Responsive layout: content up to 1400 px wide; charts in two columns from
+  1100 px viewport width and in one column below. Charts re-layout when the
+  viewport, monitor or display scaling changes.
 - Refresh: the button reloads the forecast for the current location and bypasses
   the server cache (`refresh=1`) so that fresh model data is fetched without
   changing the location. The displayed value "Data fetched: …" is the server

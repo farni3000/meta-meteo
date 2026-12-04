@@ -1,5 +1,5 @@
 const t = (key, vars) => I18n.t(key, vars);
-const locale = () => I18n.locale();
+const appLocale = () => I18n.locale();
 
 const CHARTS = [
   {
@@ -170,6 +170,8 @@ const state = {
 
 let dragIndex = null;
 let suppressClick = false;
+let chartsResizeObserver = null;
+let chartResizeFrame = null;
 
 const searchInput = document.getElementById("search");
 const suggestions = document.getElementById("suggestions");
@@ -247,7 +249,7 @@ function modelLink(model) {
 
 function formatNumber(value, digits = 1) {
   if (value === null || value === undefined || !isFinite(value)) return "–";
-  return new Intl.NumberFormat(locale(), {
+  return new Intl.NumberFormat(appLocale(), {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   }).format(value);
@@ -1930,7 +1932,7 @@ async function requestSmalltalk() {
   }
 }
 
-function renderChart(param, block, series) {
+function renderChart(param, block, series, parent) {
   if (series.models_used.length === 0) {
     return null;
   }
@@ -2328,6 +2330,10 @@ function renderChart(param, block, series) {
     };
   }
 
+  // Attach before plotting so Plotly measures the real grid column width
+  // instead of falling back to its 700px default.
+  parent.appendChild(card);
+
   Plotly.newPlot(plot, traces, layout, {
     responsive: true,
     displaylogo: false,
@@ -2402,20 +2408,35 @@ function renderCharts() {
   chartsEl.innerHTML = "";
   state.plots = {};
   const block = state.data[state.mode];
-  const rendered = [];
+  let rendered = 0;
   CHARTS.forEach((chart) => {
     const series = block.parameters[chart.key];
     if (!series) return;
-    const card = renderChart(chart, block, series);
-    if (card) rendered.push(card);
+    const card = renderChart(chart, block, series, chartsEl);
+    if (card) rendered += 1;
   });
-  if (!rendered.length) {
+  if (!rendered) {
     const empty = document.createElement("p");
     empty.textContent = t("status.noData");
     chartsEl.appendChild(empty);
-  } else {
-    rendered.forEach((card) => chartsEl.appendChild(card));
   }
+}
+
+// Re-layout the charts whenever the grid changes size (monitor switch, DPI
+// change, breakpoint), not only on window resize from Plotly's `responsive`.
+function setupChartResizeObserver() {
+  if (chartsResizeObserver || typeof ResizeObserver !== "function") return;
+  chartsResizeObserver = new ResizeObserver(() => {
+    if (chartResizeFrame) cancelAnimationFrame(chartResizeFrame);
+    chartResizeFrame = requestAnimationFrame(() => {
+      chartResizeFrame = null;
+      if (typeof Plotly === "undefined") return;
+      Object.values(state.plots).forEach((plot) => {
+        if (plot.el && plot.el.isConnected) Plotly.Plots.resize(plot.el);
+      });
+    });
+  });
+  chartsResizeObserver.observe(chartsEl);
 }
 
 function renderModelsPanel() {
@@ -2501,7 +2522,7 @@ function alertSourceLabel(source) {
 function formatAlertTime(value) {
   if (!value) return null;
   const date = new Date(value);
-  return isNaN(date.getTime()) ? null : date.toLocaleString(locale());
+  return isNaN(date.getTime()) ? null : date.toLocaleString(appLocale());
 }
 
 function alertValidity(alert) {
@@ -2634,7 +2655,7 @@ function renderLocationMeta() {
   const updated = document.createElement("span");
   updated.className = "meta-updated";
   updated.textContent = t("location.updated", {
-    datetime: new Date(generated_at).toLocaleString(locale()),
+    datetime: new Date(generated_at).toLocaleString(appLocale()),
   });
   updated.title = t("location.updatedTitle");
   text.appendChild(updated);
@@ -2760,6 +2781,7 @@ document.addEventListener("click", (event) => {
   }
 });
 
+setupChartResizeObserver();
 applyStaticTranslations();
 languageSelect.value = I18n.getLang();
 loadPlotlyLocale(I18n.getLang());

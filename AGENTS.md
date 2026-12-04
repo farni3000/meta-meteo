@@ -82,6 +82,14 @@ as an error band.
   `mean`/`std` are `null`.
 - **Frontend console/DOM changes** without a build step: `frontend/app.js`
   is loaded directly.
+- **Chart sizing:** cards are appended to `#charts` *before* `Plotly.newPlot`
+  (a detached plot falls back to Plotly's 700 px default and makes the grid
+  overflow). `.charts` uses `repeat(2, minmax(0, 1fr))` from 1100 px plus
+  `min-width: 0` on `.chart-card`; a `ResizeObserver` on `#charts` calls
+  `Plotly.Plots.resize` after layout changes (monitor/DPI switch, breakpoint),
+  because Plotly's `responsive` only listens to window resizes. On narrow cards
+  (`@container (max-width: 620px)`) the "apply zoom" pill wraps into its own row
+  so it cannot overlap title/chip/info.
 - **Coloured zones in the chart:** via a `bands` field on the `CHARTS` entry
   (`{ from, to, label, color }`), `renderChart` renders filled areas, boundary
   lines and right-aligned labels; the y-axis scales dynamically to the data
