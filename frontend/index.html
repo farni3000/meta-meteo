@@ -90,8 +90,8 @@
     }
     .search-row {
       display: flex;
-      align-items: flex-start;
-      gap: 16px;
+      align-items: center;
+      gap: 12px;
       flex-wrap: wrap;
       margin: 16px 0;
     }
@@ -138,14 +138,14 @@
       align-items: center;
       gap: 8px;
       flex: 1 1 auto;
-      padding-top: 2px;
     }
     .favorites-empty { color: var(--muted); font-size: 0.85rem; }
     .fav-chip {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 8px 10px 8px 12px;
+      min-height: 46px;
+      padding: 8px 10px 8px 14px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 999px;
@@ -207,7 +207,10 @@
     .btn:disabled { opacity: 0.6; cursor: default; }
     .btn[hidden] { display: none; }
     .refresh-btn {
-      padding: 13px 22px;
+      display: inline-flex;
+      align-items: center;
+      height: 46px;
+      padding: 0 18px;
       font-size: 1rem;
       font-weight: 600;
       color: #dbeafe;
@@ -532,18 +535,18 @@
       </div>
       </div>
       <div class="brand-actions">
-        <button id="refresh" class="btn refresh-btn" data-i18n="toolbar.refresh" data-i18n-title="toolbar.refreshTitle" hidden>Aktualisieren</button>
         <select id="language-select" class="lang-select" aria-label="Sprache / Language"></select>
       </div>
     </div>
   </header>
   <main>
     <div class="search-row">
+      <button id="refresh" class="btn refresh-btn" data-i18n="toolbar.refresh" data-i18n-title="toolbar.refreshTitle" hidden>Aktualisieren</button>
+      <div id="favorites" class="favorites"></div>
       <div class="search-wrap">
         <input id="search" type="text" data-i18n-placeholder="search.placeholder" placeholder="Ort suchen (z. B. Berlin)" autocomplete="off" />
         <div id="suggestions"></div>
       </div>
-      <div id="favorites" class="favorites"></div>
     </div>
 
     <div class="toolbar">
